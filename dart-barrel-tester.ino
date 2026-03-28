@@ -1,4 +1,4 @@
-#include <FastAccelStepper.h>
+#include "StepperMotor.h"
 
 // ----- MOTION PARAMETERS -----
 
@@ -10,11 +10,11 @@ const float DISTANCE          = 105.0;  // mm
 const float FORWARD_SPEED     = 130.0;  // mm/s
 const float RETURN_SPEED      = 130.0;  // mm/s
 const float ACCEL_DISTANCE    = 25.0;   // mm to reach full speed
-const uint32_t FORWARD_ACCEL  = (uint32_t)((FORWARD_SPEED * FORWARD_SPEED) / (2.0 * ACCEL_DISTANCE) * STEPS_PER_MM);
-const uint32_t RETURN_ACCEL   = (uint32_t)((RETURN_SPEED  * RETURN_SPEED)  / (2.0 * ACCEL_DISTANCE) * STEPS_PER_MM);
-const float    MANUAL_SPEED   = 25.0;   // mm/s
-const uint32_t MANUAL_ACCEL   = (uint32_t)(100.0 * STEPS_PER_MM);  // mm/s^2
-const int          CYCLES     = 10;
+const float FORWARD_ACCEL     = (FORWARD_SPEED * FORWARD_SPEED) / (2.0 * ACCEL_DISTANCE);  // mm/s^2
+const float RETURN_ACCEL      = (RETURN_SPEED  * RETURN_SPEED)  / (2.0 * ACCEL_DISTANCE);  // mm/s^2
+const float MANUAL_SPEED      = 25.0;   // mm/s
+const float MANUAL_ACCEL      = 100.0;  // mm/s^2
+const int   CYCLES            = 10;
 const unsigned long PAUSE_MS  = 1000;
 
 // ----- PINS -----
@@ -23,23 +23,7 @@ const uint8_t DIR_PIN  = 17;
 
 // ----- GLOBALS -----
 FastAccelStepperEngine engine = FastAccelStepperEngine();
-FastAccelStepper *stepper = nullptr;
-
-// ----- HELPERS -----
-long mm_to_steps(float mm) {
-  return (long)(mm * STEPS_PER_MM);
-}
-
-uint32_t mm_per_s_to_hz(float mm_per_s) {
-  return (uint32_t)(mm_per_s * STEPS_PER_MM);
-}
-
-
-void wait_for_stop() {
-  while (stepper->isRunning()) {
-    delay(1);
-  }
-}
+StepperMotor *motor = nullptr;
 
 // ----- MAIN -----
 void run_cycles(int cycles) {
@@ -47,22 +31,18 @@ void run_cycles(int cycles) {
     Serial.print("cycle "); Serial.print(i + 1); Serial.print("/"); Serial.println(cycles);
 
     // Forward
-    stepper->setSpeedInHz(mm_per_s_to_hz(FORWARD_SPEED));
-    stepper->setAcceleration(FORWARD_ACCEL);
-    stepper->move(mm_to_steps(DISTANCE));
+    motor->move(DISTANCE, FORWARD_SPEED, FORWARD_ACCEL);
     Serial.println("moving forward");
-    wait_for_stop();
+    motor->wait_for_stop();
 
     // Pause
     Serial.println("pausing");
     delay(PAUSE_MS);
 
     // Return
-    stepper->setSpeedInHz(mm_per_s_to_hz(RETURN_SPEED));
-    stepper->setAcceleration(RETURN_ACCEL);
-    stepper->move(-mm_to_steps(DISTANCE));
+    motor->move(-DISTANCE, RETURN_SPEED, RETURN_ACCEL);
     Serial.println("moving back");
-    wait_for_stop();
+    motor->wait_for_stop();
 
     // Pause
     Serial.println("pausing");
@@ -82,11 +62,7 @@ void setup() {
   Serial.println("dart-barrel-tester: starting");
 
   engine.init();
-  stepper = engine.stepperConnectToPin(STEP_PIN);
-  assert(stepper != nullptr);
-  stepper->setDirectionPin(DIR_PIN);
-  stepper->setEnablePin(LED_BUILTIN, false);
-  stepper->setAutoEnable(true);
+  motor = new StepperMotor(STEPS_PER_MM, STEP_PIN, DIR_PIN, LED_BUILTIN, /*invert_dir=*/false, /*enable_active_low=*/false);
 
   run_cycles(CYCLES);
 }
@@ -105,14 +81,10 @@ void loop() {
   }
 
   float dist = input.toFloat();
-  Serial.print("moving ");
-  Serial.print(dist);
-  Serial.println("mm");
+  Serial.print("moving "); Serial.print(dist); Serial.println("mm");
 
-  stepper->setSpeedInHz(mm_per_s_to_hz(MANUAL_SPEED));
-  stepper->setAcceleration(MANUAL_ACCEL);
-  stepper->move(mm_to_steps(dist));
-  wait_for_stop();
+  motor->move(dist, MANUAL_SPEED, MANUAL_ACCEL);
+  motor->wait_for_stop();
 
   Serial.println("done — enter distance in mm:");
 }
