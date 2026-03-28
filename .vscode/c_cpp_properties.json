@@ -1,0 +1,59 @@
+{
+    "configurations": [
+        {
+            "name": "Mac",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "${env:HOME}/Documents/Arduino/libraries/**",
+                "${env:HOME}/Library/Arduino15/packages/rp2040/hardware/rp2040/*/cores/rp2040",
+                "${env:HOME}/Library/Arduino15/packages/rp2040/hardware/rp2040/*/variants/rpipico2w",
+                "${env:HOME}/Library/Arduino15/packages/rp2040/tools/pqt-gcc/*/arm-none-eabi/include"
+            ],
+            "defines": [
+                "ARDUINO=10607",
+                "ARDUINO_RASPBERRY_PI_PICO_2W"
+            ],
+            "compilerPath": "",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "gcc-arm"
+        },
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "${env:HOME}/Arduino/libraries/**",
+                "${env:HOME}/.arduino15/packages/rp2040/hardware/rp2040/*/cores/rp2040",
+                "${env:HOME}/.arduino15/packages/rp2040/hardware/rp2040/*/variants/rpipico2w",
+                "${env:HOME}/.arduino15/packages/rp2040/tools/pqt-gcc/*/arm-none-eabi/include"
+            ],
+            "defines": [
+                "ARDUINO=10607",
+                "ARDUINO_RASPBERRY_PI_PICO_2W"
+            ],
+            "compilerPath": "",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "gcc-arm"
+        },
+        {
+            "name": "Windows",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "${env:USERPROFILE}/Documents/Arduino/libraries/**",
+                "${env:LOCALAPPDATA}/Arduino15/packages/rp2040/hardware/rp2040/*/cores/rp2040",
+                "${env:LOCALAPPDATA}/Arduino15/packages/rp2040/hardware/rp2040/*/variants/rpipico2w",
+                "${env:LOCALAPPDATA}/Arduino15/packages/rp2040/tools/pqt-gcc/*/arm-none-eabi/include"
+            ],
+            "defines": [
+                "ARDUINO=10607",
+                "ARDUINO_RASPBERRY_PI_PICO_2W"
+            ],
+            "compilerPath": "",
+            "cStandard": "c17",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "gcc-arm"
+        }
+    ],
+    "version": 4
+}
